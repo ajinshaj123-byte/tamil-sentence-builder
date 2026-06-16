@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Sentence Builder | DTEC 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+  /* ══ RESET ══ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ══ BASE ══ */
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #FFF8F0;
+    color: #1A0A00;
+    min-height: 100vh;
+  }
+
+  /* ══ HEADER ══ */
+  header {
+    background: linear-gradient(135deg, #1A0A00, #3D1A00);
+    color: white;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  .logo-circle {
+    width: 68px; height: 68px;
+    background: linear-gradient(135deg, #FF6B35, #FFB627);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-weight: 700;
+    color: white;
+    margin: 0 auto 12px;
+  }
+  header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .subtitle {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 6px;
+  }
+  .badge {
+    display: inline-block;
+    background: #FFB627;
+    color: #1A0A00;
+    font-size: 11px; font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+
+  /* ══ LAYOUT ══ */
+  main { max-width: 680px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ══ STEP CARD ══ */
+  .card {
+    background: white;
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: border-color 0.2s;
+  }
+  .card:focus-within { border-color: #FF6B35; }
+
+  /* ══ STEP HEADER ══ */
+  .step-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .num-1 { background: #FF6B35; color: white; }
+  .num-2 { background: #0284C7; color: white; }
+  .num-3 { background: #16A34A; color: white; }
+  .num-4 { background: #FFB627; color: #1A0A00; }
+
+  .step-title {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    color: #1A0A00;
+  }
+  .step-sub { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+  /* ══ SEARCH BOX ══ */
+  .search-box {
+    width: 100%;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    color: #1A0A00;
+    outline: none;
+    margin-bottom: 8px;
+    transition: border-color 0.15s;
+  }
+  .search-box:focus { border-color: #FF6B35; }
+  .search-box::placeholder { color: #94a3b8; }
+
+  /* ══ WORD COUNT ══ */
+  .word-count { font-size: 0.68rem; color: #94a3b8; margin-bottom: 6px; }
+
+  /* ══ SCROLLABLE WORD BOX ══ */
+  .word-box {
+    max-height: 130px;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 2px;
+    margin-bottom: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #e2e8f0 transparent;
+  }
+  .word-box::-webkit-scrollbar { width: 4px; }
+  .word-box::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+  /* ══ WORD CHIP ══ */
+  .word-chip {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 12px;
+    cursor: pointer;
+    text-align: center;
+    min-width: 64px;
+    flex-shrink: 0;
+    transition: all 0.12s;
+  }
+  .word-chip:hover { border-color: #FF6B35; transform: translateY(-1px); }
+  .wc-tamil { font-family: 'Noto Sans Tamil', sans-serif; font-size: 0.92rem; display: block; }
+  .wc-eng   { font-size: 0.65rem; color: #94a3b8; display: block; margin-top: 1px; }
+
+  .word-chip.sel-1 { border-color: #FF6B35; background: #fff3ed; }
+  .word-chip.sel-2 { border-color: #0284C7; background: #e0f2fe; }
+  .word-chip.sel-3 { border-color: #16A34A; background: #dcfce7; }
+
+  /* ══ ADD ROW ══ */
+  .add-row { display: flex; gap: 7px; }
+  .add-input {
+    flex: 1;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: #1A0A00;
+    font-size: 0.82rem;
+    font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .add-input:focus { border-color: #FF6B35; }
+  .add-input::placeholder { color: #94a3b8; font-family: 'Poppins', sans-serif; font-size: 0.75rem; }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all 0.12s;
+  }
+  .btn-add { background: #FF6B35; color: white; }
+  .btn-add:hover { background: #e85c28; }
+  .btn-ai  { background: white; border: 1.5px solid #FF6B35; color: #FF6B35; }
+  .btn-ai:hover { background: #fff3ed; }
+
+  /* ══ AI SUGGEST CHIPS ══ */
+  .ai-chips {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 8px; min-height: 0;
+  }
+  .ai-chip {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #c2410c;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: 'Noto Sans Tamil', sans-serif;
+    transition: background 0.12s;
+  }
+  .ai-chip:hover { background: #ffedd5; }
+
+  /* ══ TENSE ROW ══ */
+  .tense-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .tense-btn {
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .tense-btn:hover { border-color: #FF6B35; }
+  .tense-btn.sel-tense {
+    background: linear-gradient(135deg, #FF6B35, #FFB627);
+    border-color: #FF6B35;
+    color: white;
+  }
+  .tense-tamil {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: 13px; font-weight: 700;
+    display: block; margin-bottom: 2px;
+  }
+  .tense-en { font-size: 11px; opacity: 0.8; }
+
+  /* ══ SUMMARY BAR ══ */
+  .summary-bar {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.78rem;
+  }
+  .summary-bar.show { display: flex; }
+  .sum-item { display: flex; align-items: center; gap: 5px; }
+  .sum-dot  { width: 8px; height: 8px; border-radius: 50%; }
+  .sum-val  { font-family: 'Noto Sans Tamil', sans-serif; font-weight: 700; font-size: 0.85rem; }
+  .sum-sep  { color: #e2e8f0; font-size: 1rem; }
+
+  /* ══ BUILD BUTTON ══ */
+  #buildBtn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #FF6B35, #FFB627);
+    color: white;
+    font-size: 16px; font-weight: 800;
+    cursor: pointer;
+    font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  #buildBtn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.35); }
+  #buildBtn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ══ OUTPUT CARD ══ */
+  #outputCard { animation: slideUp 0.4s ease; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0);    }
+  }
+
+  /* Sentence display box */
+  .sentence-box {
+    background: linear-gradient(135deg, #fff7ed, #fef3c7);
+    border: 1px solid #fed7aa;
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .tamil-out {
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-size: 28px; font-weight: 700;
+    line-height: 1.5; margin-bottom: 8px;
+  }
+  .p-sub { color: #FF6B35; }
+  .p-obj { color: #0284C7; }
+  .p-vrb { color: #16A34A; }
+  .translit-out { font-size: 14px; color: #78716c; font-style: italic; margin-bottom: 6px; }
+  .english-out  { font-size: 17px; color: #44403c; font-weight: 600; }
+
+  /* Grammar breakdown */
+  .grammar-box {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    border: 1px solid #e2e8f0;
+  }
+  .grammar-title { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 1px; margin-bottom: 10px; }
+
+  .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-family: 'Noto Sans Tamil', 'Poppins', sans-serif; }
+  .chip-subject { background: #fff3e0; color: #c2410c; border: 1px solid #fed7aa; }
+  .chip-object  { background: #e0f2fe; color: #0277bd; border: 1px solid #bae6fd; }
+  .chip-verb    { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+  .grammar-note { font-size: 13px; color: #475569; line-height: 1.7; }
+  .grammar-note strong { color: #1A0A00; }
+
+  /* Legend */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    background: #f1f5f9;
+    border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: #64748b; }
+  .leg-dot  { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+
+  /* AI section */
+  .ai-section-title { font-size: 13px; font-weight: 700; color: #4f46e5; margin-bottom: 10px; }
+  .ai-example {
+    background: #f0f4ff;
+    border-radius: 10px; padding: 12px;
+    border-left: 3px solid #FF6B35;
+    margin-bottom: 8px;
+  }
+  .ai-example:last-child { margin-bottom: 0; }
+  .ex-tamil { font-family: 'Noto Sans Tamil', sans-serif; font-size: 1.05rem; font-weight: 600; color: #1A0A00; margin-bottom: 4px; }
+  .ex-eng   { font-size: 0.78rem; color: #64748b; }
+
+  /* Loading */
+  .loading { display: flex; align-items: center; gap: 8px; color: #94a3b8; font-size: 0.82rem; padding: 8px 0; }
+  .spinner {
+    width: 15px; height: 15px;
+    border: 2px solid #e2e8f0;
+    border-top-color: #FF6B35;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Reset button */
+  .reset-btn {
+    width: 100%; padding: 12px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8f0;
+    background: white;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; color: #64748b;
+    transition: all 0.15s;
+    margin-top: 14px;
+  }
+  .reset-btn:hover { border-color: #FF6B35; color: #FF6B35; }
+
+  /* Error */
+  .err-msg { color: #dc2626; font-size: 0.8rem; margin: 8px 0; display: none; }
+
+  /* Footer */
+  footer { text-align: center; padding: 20px; font-size: 12px; color: #94a3b8; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-circle">த</div>
+  <h1>Tamil Sentence Builder</h1>
+  <p class="subtitle">தமிழ் வாக்கிய உருவாக்கி</p>
+  <span class="badge">DTEC 2026 Hackathon</span>
+</header>
+
+<main>
+
+  <!-- ── STEP 1: SUBJECT ── -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num num-1">1</div>
+      <div>
+        <div class="step-title">யார்? — Subject (எழுவாய்)</div>
+        <div class="step-sub">Who does the action?</div>
+      </div>
+    </div>
+    <input class="search-box" id="search-subject" placeholder="🔍 Search subjects..." oninput="filterWords('subject')">
+    <div class="word-count" id="count-subject"></div>
+    <div class="word-box"   id="grid-subject"></div>
+    <div class="add-row">
+      <input class="add-input" id="input-subject" placeholder="Type English or Tamil and click Add...">
+      <button class="btn btn-add" onclick="addWord('subject')">+ Add</button>
+      <button class="btn btn-ai"  onclick="aiSuggest('subject')">✨ AI</button>
+    </div>
+    <div class="ai-chips" id="ai-subject"></div>
+  </div>
+
+  <!-- ── STEP 2: OBJECT ── -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num num-2">2</div>
+      <div>
+        <div class="step-title">எதை? — Object (செயப்படுபொருள்)</div>
+        <div class="step-sub">What / Where? &nbsp;<em>(Optional — tap again to remove)</em></div>
+      </div>
+    </div>
+    <input class="search-box" id="search-object" placeholder="🔍 Search objects..." oninput="filterWords('object')">
+    <div class="word-count" id="count-object"></div>
+    <div class="word-box"   id="grid-object"></div>
+    <div class="add-row">
+      <input class="add-input" id="input-object" placeholder="Type English or Tamil and click Add...">
+      <button class="btn btn-add" onclick="addWord('object')">+ Add</button>
+      <button class="btn btn-ai"  onclick="aiSuggest('object')">✨ AI</button>
+    </div>
+    <div class="ai-chips" id="ai-object"></div>
+  </div>
+
+  <!-- ── STEP 3: VERB ── -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num num-3">3</div>
+      <div>
+        <div class="step-title">என்ன செய்கிறார்? — Verb (வினை)</div>
+        <div class="step-sub">What action?</div>
+      </div>
+    </div>
+    <input class="search-box" id="search-verb" placeholder="🔍 Search verbs..." oninput="filterWords('verb')">
+    <div class="word-count" id="count-verb"></div>
+    <div class="word-box"   id="grid-verb"></div>
+    <div class="add-row">
+      <input class="add-input" id="input-verb" placeholder="Type English or Tamil and click Add...">
+      <button class="btn btn-add" onclick="addWord('verb')">+ Add</button>
+      <button class="btn btn-ai"  onclick="aiSuggest('verb')">✨ AI</button>
+    </div>
+    <div class="ai-chips" id="ai-verb"></div>
+  </div>
+
+  <!-- ── STEP 4: TENSE ── -->
+  <div class="card">
+    <div class="step-header">
+      <div class="step-num num-4">4</div>
+      <div>
+        <div class="step-title">காலம் — Tense</div>
+        <div class="step-sub">When does it happen?</div>
+      </div>
+    </div>
+    <div class="tense-row">
+      <div class="tense-btn" onclick="pickTense('past',this)">
+        <span class="tense-tamil">இறந்த காலம்</span>
+        <span class="tense-en">Past</span>
+      </div>
+      <div class="tense-btn" onclick="pickTense('present',this)">
+        <span class="tense-tamil">நிகழ் காலம்</span>
+        <span class="tense-en">Present</span>
+      </div>
+      <div class="tense-btn" onclick="pickTense('future',this)">
+        <span class="tense-tamil">எதிர் காலம்</span>
+        <span class="tense-en">Future</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUMMARY BAR ── -->
+  <div class="summary-bar" id="summary-bar"></div>
+  <div class="err-msg"    id="err-msg">⚠️ Please select Subject, Verb, and Tense to continue.</div>
+
+  <!-- ── BUILD BUTTON ── -->
+  <button id="buildBtn" onclick="build()">
+    🔨 வாக்கியம் உருவாக்கு — Build Sentence
+  </button>
+
+  <!-- ── OUTPUT CARD ── -->
+  <div class="card" id="outputCard" style="display:none; margin-top:20px;">
+
+    <div class="sentence-box">
+      <div class="tamil-out" id="out-sentence"></div>
+      <div class="translit-out" id="out-roman"></div>
+      <div class="english-out"  id="out-english"></div>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#FF6B35"></div>Subject — எழுவாய்</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#0284C7"></div>Object — செயப்படுபொருள்</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#16A34A"></div>Verb — வினை</div>
+    </div>
+
+    <div class="grammar-box">
+      <div class="grammar-title">📚 GRAMMAR BREAKDOWN</div>
+      <div class="chips-row"  id="chips-row"></div>
+      <div class="grammar-note" id="grammar-note"></div>
+    </div>
+
+    <hr>
+    <div class="ai-section-title">✨ AI-Generated Extra Examples</div>
+    <div id="ai-examples"></div>
+
+    <button class="reset-btn" onclick="resetAll()">🔄 Build Another Sentence</button>
+  </div>
+
+</main>
+
+<footer>Built for DTEC 2026 Hackathon · Tamil Digital Education · Powered by AI</footer>
+
+<script>
+
+// ══════════════════════════════════════════════
+//  GROQ API KEY — paste your new gsk_ key here
+// ══════════════════════════════════════════════
+var GROQ_KEY = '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';
+
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const defaultWords = {
+  subject: [
+    { t:"நான்",        e:"I"               },
+    { t:"நீ",          e:"You (informal)"  },
+    { t:"நீங்கள்",    e:"You (formal)"    },
+    { t:"அவன்",       e:"He"              },
+    { t:"அவள்",       e:"She"             },
+    { t:"அவர்",       e:"He/She (resp.)"  },
+    { t:"அது",        e:"It"              },
+    { t:"நாம்",       e:"We (incl.)"      },
+    { t:"நாங்கள்",   e:"We (excl.)"      },
+    { t:"அவர்கள்",   e:"They"            },
+    { t:"குழந்தை",   e:"Child"           },
+    { t:"மாணவன்",    e:"Student (m)"     },
+    { t:"மாணவி",     e:"Student (f)"     },
+    { t:"ஆசிரியர்",  e:"Teacher"         },
+    { t:"அம்மா",     e:"Mother"          },
+    { t:"அப்பா",     e:"Father"          },
+    { t:"அண்ணன்",    e:"Elder brother"   },
+    { t:"அக்கா",     e:"Elder sister"    },
+    { t:"தம்பி",     e:"Younger brother" },
+    { t:"தங்கை",     e:"Younger sister"  },
+    { t:"நண்பன்",    e:"Friend (m)"      },
+    { t:"நண்பி",     e:"Friend (f)"      },
+    { t:"மருத்துவர்",e:"Doctor"          },
+  ],
+  object: [
+    { t:"புத்தகம்",       e:"a book"       },
+    { t:"சோறு",           e:"food/rice"    },
+    { t:"தண்ணீர்",       e:"water"        },
+    { t:"பந்து",          e:"a ball"       },
+    { t:"பள்ளிக்கு",     e:"to school"    },
+    { t:"வீட்டிற்கு",    e:"to home"      },
+    { t:"திரைப்படம்",    e:"a movie"      },
+    { t:"தமிழ்",         e:"Tamil"        },
+    { t:"பழம்",          e:"fruit"        },
+    { t:"பால்",          e:"milk"         },
+    { t:"காபி",          e:"coffee"       },
+    { t:"தேநீர்",        e:"tea"          },
+    { t:"மாம்பழம்",     e:"mango"        },
+    { t:"வாழைப்பழம்",   e:"banana"       },
+    { t:"கடிதம்",        e:"a letter"     },
+    { t:"பாட்டு",        e:"a song"       },
+    { t:"கதை",           e:"a story"      },
+    { t:"கடைக்கு",      e:"to shop"      },
+    { t:"மருத்துவமனைக்கு",e:"to hospital" },
+    { t:"அலுவலகத்திற்கு",e:"to office"   },
+    { t:"கணினியை",      e:"computer"     },
+    { t:"மலையை",        e:"mountain"     },
+    { t:"கடலை",         e:"sea"          },
+    { t:"தமிழ் பாடம்",  e:"Tamil lesson" },
+  ],
+  verb: [
+    { t:"பார்",      e:"see/look"    },
+    { t:"சாப்பிடு", e:"eat"         },
+    { t:"படி",       e:"study/read"  },
+    { t:"போ",        e:"go"          },
+    { t:"வா",        e:"come"        },
+    { t:"பேசு",      e:"speak"       },
+    { t:"எழுது",     e:"write"       },
+    { t:"வாங்கு",   e:"buy"         },
+    { t:"குடி",      e:"drink"       },
+    { t:"செய்",      e:"do"          },
+    { t:"ஓடு",       e:"run"         },
+    { t:"விளையாடு",  e:"play"        },
+    { t:"தூங்கு",    e:"sleep"       },
+    { t:"கேள்",      e:"listen/ask"  },
+    { t:"சிரி",      e:"laugh"       },
+    { t:"அழு",       e:"cry"         },
+    { t:"நட",        e:"walk"        },
+    { t:"பாடு",      e:"sing"        },
+    { t:"சமை",       e:"cook"        },
+    { t:"நீந்து",    e:"swim"        },
+    { t:"கற்று",     e:"learn"       },
+    { t:"கொடு",      e:"give"        },
+    { t:"நினை",      e:"think"       },
+    { t:"தெரி",      e:"know"        },
+  ]
+};
+
+// English verb forms for correct SVO English sentence
+const engVerbMap = {
+  "பார்":    {past:"saw",    present:"is seeing",   future:"will see"   },
+  "சாப்பிடு":{past:"ate",    present:"is eating",   future:"will eat"   },
+  "படி":     {past:"read",   present:"is reading",  future:"will read"  },
+  "போ":      {past:"went",   present:"is going",    future:"will go"    },
+  "வா":      {past:"came",   present:"is coming",   future:"will come"  },
+  "பேசு":    {past:"spoke",  present:"is speaking", future:"will speak" },
+  "எழுது":   {past:"wrote",  present:"is writing",  future:"will write" },
+  "வாங்கு":  {past:"bought", present:"is buying",   future:"will buy"   },
+  "குடி":    {past:"drank",  present:"is drinking", future:"will drink" },
+  "செய்":    {past:"did",    present:"is doing",    future:"will do"    },
+  "ஓடு":     {past:"ran",    present:"is running",  future:"will run"   },
+  "விளையாடு":{past:"played", present:"is playing",  future:"will play"  },
+  "தூங்கு":  {past:"slept",  present:"is sleeping", future:"will sleep" },
+  "கேள்":    {past:"asked",  present:"is asking",   future:"will ask"   },
+  "சிரி":    {past:"laughed",present:"is laughing", future:"will laugh" },
+  "அழு":     {past:"cried",  present:"is crying",   future:"will cry"   },
+  "பாடு":    {past:"sang",   present:"is singing",  future:"will sing"  },
+  "சமை":     {past:"cooked", present:"is cooking",  future:"will cook"  },
+  "நீந்து":  {past:"swam",   present:"is swimming", future:"will swim"  },
+  "கற்று":   {past:"learned",present:"is learning", future:"will learn" },
+  "கொடு":    {past:"gave",   present:"is giving",   future:"will give"  },
+  "நினை":    {past:"thought",present:"is thinking", future:"will think" },
+  "தெரி":    {past:"knew",   present:"knows",       future:"will know"  },
+};
+
+// Tamil grammar conjugation tableOO
+const grammar = {
+  "பார்": {
+    "நான்":{past:"பார்த்தேன்",present:"பார்க்கிறேன்",future:"பார்ப்பேன்"},
+    "நீ":{past:"பார்த்தாய்",present:"பார்க்கிறாய்",future:"பார்ப்பாய்"},
+    "நீங்கள்":{past:"பார்த்தீர்கள்",present:"பார்க்கிறீர்கள்",future:"பார்ப்பீர்கள்"},
+    "அவன்":{past:"பார்த்தான்",present:"பார்க்கிறான்",future:"பார்ப்பான்"},
+    "அவள்":{past:"பார்த்தாள்",present:"பார்க்கிறாள்",future:"பார்ப்பாள்"},
+    "அவர்":{past:"பார்த்தார்",present:"பார்க்கிறார்",future:"பார்ப்பார்"},
+    "அது":{past:"பார்த்தது",present:"பார்க்கிறது",future:"பார்க்கும்"},
+    "நாம்":{past:"பார்த்தோம்",present:"பார்க்கிறோம்",future:"பார்ப்போம்"},
+    "நாங்கள்":{past:"பார்த்தோம்",present:"பார்க்கிறோம்",future:"பார்ப்போம்"},
+    "அவர்கள்":{past:"பார்த்தார்கள்",present:"பார்க்கிறார்கள்",future:"பார்ப்பார்கள்"},
+  },
+  "சாப்பிடு": {
+    "நான்":{past:"சாப்பிட்டேன்",present:"சாப்பிடுகிறேன்",future:"சாப்பிடுவேன்"},
+    "நீ":{past:"சாப்பிட்டாய்",present:"சாப்பிடுகிறாய்",future:"சாப்பிடுவாய்"},
+    "நீங்கள்":{past:"சாப்பிட்டீர்கள்",present:"சாப்பிடுகிறீர்கள்",future:"சாப்பிடுவீர்கள்"},
+    "அவன்":{past:"சாப்பிட்டான்",present:"சாப்பிடுகிறான்",future:"சாப்பிடுவான்"},
+    "அவள்":{past:"சாப்பிட்டாள்",present:"சாப்பிடுகிறாள்",future:"சாப்பிடுவாள்"},
+    "அவர்":{past:"சாப்பிட்டார்",present:"சாப்பிடுகிறார்",future:"சாப்பிடுவார்"},
+    "அது":{past:"சாப்பிட்டது",present:"சாப்பிடுகிறது",future:"சாப்பிடும்"},
+    "நாம்":{past:"சாப்பிட்டோம்",present:"சாப்பிடுகிறோம்",future:"சாப்பிடுவோம்"},
+    "நாங்கள்":{past:"சாப்பிட்டோம்",present:"சாப்பிடுகிறோம்",future:"சாப்பிடுவோம்"},
+    "அவர்கள்":{past:"சாப்பிட்டார்கள்",present:"சாப்பிடுகிறார்கள்",future:"சாப்பிடுவார்கள்"},
+  },
+  "படி": {
+    "நான்":{past:"படித்தேன்",present:"படிக்கிறேன்",future:"படிப்பேன்"},
+    "நீ":{past:"படித்தாய்",present:"படிக்கிறாய்",future:"படிப்பாய்"},
+    "நீங்கள்":{past:"படித்தீர்கள்",present:"படிக்கிறீர்கள்",future:"படிப்பீர்கள்"},
+    "அவன்":{past:"படித்தான்",present:"படிக்கிறான்",future:"படிப்பான்"},
+    "அவள்":{past:"படித்தாள்",present:"படிக்கிறாள்",future:"படிப்பாள்"},
+    "அவர்":{past:"படித்தார்",present:"படிக்கிறார்",future:"படிப்பார்"},
+    "அது":{past:"படித்தது",present:"படிக்கிறது",future:"படிக்கும்"},
+    "நாம்":{past:"படித்தோம்",present:"படிக்கிறோம்",future:"படிப்போம்"},
+    "நாங்கள்":{past:"படித்தோம்",present:"படிக்கிறோம்",future:"படிப்போம்"},
+    "அவர்கள்":{past:"படித்தார்கள்",present:"படிக்கிறார்கள்",future:"படிப்பார்கள்"},
+  },
+  "போ": {
+    "நான்":{past:"போனேன்",present:"போகிறேன்",future:"போவேன்"},
+    "நீ":{past:"போனாய்",present:"போகிறாய்",future:"போவாய்"},
+    "நீங்கள்":{past:"போனீர்கள்",present:"போகிறீர்கள்",future:"போவீர்கள்"},
+    "அவன்":{past:"போனான்",present:"போகிறான்",future:"போவான்"},
+    "அவள்":{past:"போனாள்",present:"போகிறாள்",future:"போவாள்"},
+    "அவர்":{past:"போனார்",present:"போகிறார்",future:"போவார்"},
+    "அது":{past:"போனது",present:"போகிறது",future:"போகும்"},
+    "நாம்":{past:"போனோம்",present:"போகிறோம்",future:"போவோம்"},
+    "நாங்கள்":{past:"போனோம்",present:"போகிறோம்",future:"போவோம்"},
+    "அவர்கள்":{past:"போனார்கள்",present:"போகிறார்கள்",future:"போவார்கள்"},
+  },
+  "வா": {
+    "நான்":{past:"வந்தேன்",present:"வருகிறேன்",future:"வருவேன்"},
+    "நீ":{past:"வந்தாய்",present:"வருகிறாய்",future:"வருவாய்"},
+    "நீங்கள்":{past:"வந்தீர்கள்",present:"வருகிறீர்கள்",future:"வருவீர்கள்"},
+    "அவன்":{past:"வந்தான்",present:"வருகிறான்",future:"வருவான்"},
+    "அவள்":{past:"வந்தாள்",present:"வருகிறாள்",future:"வருவாள்"},
+    "அவர்":{past:"வந்தார்",present:"வருகிறார்",future:"வருவார்"},
+    "அது":{past:"வந்தது",present:"வருகிறது",future:"வரும்"},
+    "நாம்":{past:"வந்தோம்",present:"வருகிறோம்",future:"வருவோம்"},
+    "நாங்கள்":{past:"வந்தோம்",present:"வருகிறோம்",future:"வருவோம்"},
+    "அவர்கள்":{past:"வந்தார்கள்",present:"வருகிறார்கள்",future:"வருவார்கள்"},
+  },
+  "பேசு": {
+    "நான்":{past:"பேசினேன்",present:"பேசுகிறேன்",future:"பேசுவேன்"},
+    "நீ":{past:"பேசினாய்",present:"பேசுகிறாய்",future:"பேசுவாய்"},
+    "நீங்கள்":{past:"பேசினீர்கள்",present:"பேசுகிறீர்கள்",future:"பேசுவீர்கள்"},
+    "அவன்":{past:"பேசினான்",present:"பேசுகிறான்",future:"பேசுவான்"},
+    "அவள்":{past:"பேசினாள்",present:"பேசுகிறாள்",future:"பேசுவாள்"},
+    "அவர்":{past:"பேசினார்",present:"பேசுகிறார்",future:"பேசுவார்"},
+    "அது":{past:"பேசியது",present:"பேசுகிறது",future:"பேசும்"},
+    "நாம்":{past:"பேசினோம்",present:"பேசுகிறோம்",future:"பேசுவோம்"},
+    "நாங்கள்":{past:"பேசினோம்",present:"பேசுகிறோம்",future:"பேசுவோம்"},
+    "அவர்கள்":{past:"பேசினார்கள்",present:"பேசுகிறார்கள்",future:"பேசுவார்கள்"},
+  },
+  "எழுது": {
+    "நான்":{past:"எழுதினேன்",present:"எழுதுகிறேன்",future:"எழுதுவேன்"},
+    "நீ":{past:"எழுதினாய்",present:"எழுதுகிறாய்",future:"எழுதுவாய்"},
+    "நீங்கள்":{past:"எழுதினீர்கள்",present:"எழுதுகிறீர்கள்",future:"எழுதுவீர்கள்"},
+    "அவன்":{past:"எழுதினான்",present:"எழுதுகிறான்",future:"எழுதுவான்"},
+    "அவள்":{past:"எழுதினாள்",present:"எழுதுகிறாள்",future:"எழுதுவாள்"},
+    "அவர்":{past:"எழுதினார்",present:"எழுதுகிறார்",future:"எழுதுவார்"},
+    "அது":{past:"எழுதியது",present:"எழுதுகிறது",future:"எழுதும்"},
+    "நாம்":{past:"எழுதினோம்",present:"எழுதுகிறோம்",future:"எழுதுவோம்"},
+    "நாங்கள்":{past:"எழுதினோம்",present:"எழுதுகிறோம்",future:"எழுதுவோம்"},
+    "அவர்கள்":{past:"எழுதினார்கள்",present:"எழுதுகிறார்கள்",future:"எழுதுவார்கள்"},
+  },
+  "வாங்கு": {
+    "நான்":{past:"வாங்கினேன்",present:"வாங்குகிறேன்",future:"வாங்குவேன்"},
+    "நீ":{past:"வாங்கினாய்",present:"வாங்குகிறாய்",future:"வாங்குவாய்"},
+    "நீங்கள்":{past:"வாங்கினீர்கள்",present:"வாங்குகிறீர்கள்",future:"வாங்குவீர்கள்"},
+    "அவன்":{past:"வாங்கினான்",present:"வாங்குகிறான்",future:"வாங்குவான்"},
+    "அவள்":{past:"வாங்கினாள்",present:"வாங்குகிறாள்",future:"வாங்குவாள்"},
+    "அவர்":{past:"வாங்கினார்",present:"வாங்குகிறார்",future:"வாங்குவார்"},
+    "அது":{past:"வாங்கியது",present:"வாங்குகிறது",future:"வாங்கும்"},
+    "நாம்":{past:"வாங்கினோம்",present:"வாங்குகிறோம்",future:"வாங்குவோம்"},
+    "நாங்கள்":{past:"வாங்கினோம்",present:"வாங்குகிறோம்",future:"வாங்குவோம்"},
+    "அவர்கள்":{past:"வாங்கினார்கள்",present:"வாங்குகிறார்கள்",future:"வாங்குவார்கள்"},
+  },
+  "குடி": {
+    "நான்":{past:"குடித்தேன்",present:"குடிக்கிறேன்",future:"குடிப்பேன்"},
+    "நீ":{past:"குடித்தாய்",present:"குடிக்கிறாய்",future:"குடிப்பாய்"},
+    "நீங்கள்":{past:"குடித்தீர்கள்",present:"குடிக்கிறீர்கள்",future:"குடிப்பீர்கள்"},
+    "அவன்":{past:"குடித்தான்",present:"குடிக்கிறான்",future:"குடிப்பான்"},
+    "அவள்":{past:"குடித்தாள்",present:"குடிக்கிறாள்",future:"குடிப்பாள்"},
+    "அவர்":{past:"குடித்தார்",present:"குடிக்கிறார்",future:"குடிப்பார்"},
+    "அது":{past:"குடித்தது",present:"குடிக்கிறது",future:"குடிக்கும்"},
+    "நாம்":{past:"குடித்தோம்",present:"குடிக்கிறோம்",future:"குடிப்போம்"},
+    "நாங்கள்":{past:"குடித்தோம்",present:"குடிக்கிறோம்",future:"குடிப்போம்"},
+    "அவர்கள்":{past:"குடித்தார்கள்",present:"குடிக்கிறார்கள்",future:"குடிப்பார்கள்"},
+  },
+  "செய்": {
+    "நான்":{past:"செய்தேன்",present:"செய்கிறேன்",future:"செய்வேன்"},
+    "நீ":{past:"செய்தாய்",present:"செய்கிறாய்",future:"செய்வாய்"},
+    "நீங்கள்":{past:"செய்தீர்கள்",present:"செய்கிறீர்கள்",future:"செய்வீர்கள்"},
+    "அவன்":{past:"செய்தான்",present:"செய்கிறான்",future:"செய்வான்"},
+    "அவள்":{past:"செய்தாள்",present:"செய்கிறாள்",future:"செய்வாள்"},
+    "அவர்":{past:"செய்தார்",present:"செய்கிறார்",future:"செய்வார்"},
+    "அது":{past:"செய்தது",present:"செய்கிறது",future:"செய்யும்"},
+    "நாம்":{past:"செய்தோம்",present:"செய்கிறோம்",future:"செய்வோம்"},
+    "நாங்கள்":{past:"செய்தோம்",present:"செய்கிறோம்",future:"செய்வோம்"},
+    "அவர்கள்":{past:"செய்தார்கள்",present:"செய்கிறார்கள்",future:"செய்வார்கள்"},
+  },
+};
+
+const knownSubjects = ["நான்","நீ","நீங்கள்","அவன்","அவள்","அவர்","அது","நாம்","நாங்கள்","அவர்கள்"];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+var sel    = { subject:null, object:null, verb:null, tense:null };
+var custom = { subject:[], object:[], verb:[] };
+
+// ══════════════════════════════════════════════
+//  RENDER GRID
+// ══════════════════════════════════════════════
+var selClass = { subject:'sel-1', object:'sel-2', verb:'sel-3' };
+
+function renderGrid(type) {
+  var query   = document.getElementById('search-' + type).value.toLowerCase();
+  var all     = defaultWords[type].concat(custom[type]);
+  var grid    = document.getElementById('grid-' + type);
+  var countEl = document.getElementById('count-' + type);
+
+  var filtered = all.filter(function(w) {
+    return w.t.toLowerCase().includes(query) || w.e.toLowerCase().includes(query);
+  });
+
+  grid.innerHTML = '';
+  filtered.forEach(function(w) {
+    var div = document.createElement('div');
+    div.className = 'word-chip';
+    if (sel[type] && sel[type].t === w.t) div.classList.add(selClass[type]);
+    div.innerHTML = '<span class="wc-tamil">' + w.t + '</span><span class="wc-eng">' + w.e + '</span>';
+    div.onclick = function() { pickWord(type, w); };
+    grid.appendChild(div);
+  });
+
+  countEl.textContent = filtered.length + ' words' + (query ? ' matching "' + query + '"' : '');
+}
+
+function filterWords(type) { renderGrid(type); }
+
+function pickWord(type, w) {
+  sel[type] = (sel[type] && sel[type].t === w.t) ? null : w;
+  renderGrid(type);
+  updateSummary();
+}
+
+function pickTense(tense, el) {
+  sel.tense = tense;
+  document.querySelectorAll('.tense-btn').forEach(function(c) { c.classList.remove('sel-tense'); });
+  el.classList.add('sel-tense');
+  updateSummary();
+}
+
+// ══════════════════════════════════════════════
+//  SUMMARY BAR
+// ══════════════════════════════════════════════
+var sumColors = { subject:'#FF6B35', object:'#0284C7', verb:'#16A34A', tense:'#FFB627' };
+
+function updateSummary() {
+  var bar = document.getElementById('summary-bar');
+  bar.innerHTML = '';
+  var items = [
+    {key:'subject', label:'Subject'},
+    {key:'object',  label:'Object' },
+    {key:'verb',    label:'Verb'   },
+    {key:'tense',   label:'Tense'  },
+  ];
+  var count = 0;
+  items.forEach(function(item) {
+    var val = item.key === 'tense' ? sel.tense : (sel[item.key] ? sel[item.key].t : null);
+    if (!val) return;
+    if (count > 0) {
+      var sep = document.createElement('span');
+      sep.className = 'sum-sep';
+      sep.textContent = '›';
+      bar.appendChild(sep);
+    }
+    var div = document.createElement('div');
+    div.className = 'sum-item';
+    div.innerHTML =
+      '<div class="sum-dot" style="background:' + sumColors[item.key] + '"></div>' +
+      '<span style="color:#94a3b8;font-size:0.72rem">' + item.label + ':</span>' +
+      '<span class="sum-val" style="color:' + sumColors[item.key] + '">' + val + '</span>';
+    bar.appendChild(div);
+    count++;
+  });
+  bar.classList.toggle('show', count > 0);
+}
+
+// ══════════════════════════════════════════════
+//  ADD CUSTOM WORD
+// ══════════════════════════════════════════════
+async function addWord(type) {
+  var inp = document.getElementById('input-' + type);
+  var val = inp.value.trim();
+  if (!val) return;
+  inp.value = 'Adding...';
+  inp.disabled = true;
+
+  var isEng = /^[a-zA-Z\s]+$/.test(val);
+  var word;
+  if (isEng) {
+    try {
+      var res = await callAI('Translate the ' + type + ' word "' + val + '" to Tamil for Tamil grammar learning. Return ONLY JSON: {"t":"Tamil word","e":"' + val + '"}. No markdown.');
+      word = JSON.parse(res.replace(/```json|```/g,'').trim());
+    } catch(e) { word = {t:val, e:val}; }
+  } else {
+    word = {t:val, e:val};
+  }
+
+  custom[type].push(word);
+  sel[type] = word;
+  inp.value = '';
+  inp.disabled = false;
+  renderGrid(type);
+  updateSummary();
+}
+
+// ══════════════════════════════════════════════
+//  AI SUGGEST
+// ══════════════════════════════════════════════
+async function aiSuggest(type) {
+  var area = document.getElementById('ai-' + type);
+  area.innerHTML = '<span style="color:#94a3b8;font-size:0.75rem">✨ Loading suggestions...</span>';
+  var existing = defaultWords[type].map(function(w){return w.t;}).join(', ');
+  try {
+    var res = await callAI(
+      'Give me 8 useful Tamil ' + type + ' words for Tamil grammar learning.\n' +
+      'Avoid these already present: ' + existing + '.\n' +
+      'Return ONLY a JSON array: [{"t":"Tamil","e":"English"},...]\n' +
+      'No markdown, no explanation.'
+    );
+    var arr = JSON.parse(res.replace(/```json|```/g,'').trim());
+    area.innerHTML = '';
+    arr.forEach(function(w) {
+      var chip = document.createElement('span');
+      chip.className = 'ai-chip';
+      chip.innerHTML = w.t + ' <small style="opacity:0.65">' + w.e + '</small>';
+      chip.onclick = function() {
+        custom[type].push(w);
+        sel[type] = w;
+        renderGrid(type);
+        updateSummary();
+        area.innerHTML = '';
+      };
+      area.appendChild(chip);
+    });
+  } catch(e) {
+    area.innerHTML = '<span style="color:#dc2626;font-size:0.75rem">Could not load. Try again.</span>';
+  }
+}
+
+// ══════════════════════════════════════════════
+//  BUILD SENTENCE
+// ══════════════════════════════════════════════
+async function build() {
+  var errEl = document.getElementById('err-msg');
+  if (!sel.subject || !sel.verb || !sel.tense) {
+    errEl.style.display = 'block';
+    setTimeout(function(){ errEl.style.display = 'none'; }, 3000);
+    return;
+  }
+  errEl.style.display = 'none';
+
+  var subj  = sel.subject.t;
+  var obj   = sel.object ? sel.object.t : null;
+  var verb  = sel.verb.t;
+  var tense = sel.tense;
+
+  var lookupSubj = knownSubjects.includes(subj) ? subj : 'அவர்';
+  var conjugated = grammar[verb] && grammar[verb][lookupSubj]
+    ? grammar[verb][lookupSubj][tense] : null;
+
+  var outCard = document.getElementById('outputCard');
+  outCard.style.display = 'block';
+
+  if (conjugated) {
+    // Local grammar lookup — fast & accurate
+    var engVerb = engVerbMap[verb] ? engVerbMap[verb][tense] : verb;
+    var engObj  = sel.object ? sel.object.e : '';
+    var engSubj = sel.subject.e;
+
+    // Tamil SOV sentence
+    var tamilSent = subj + (obj ? ' ' + obj : '') + ' ' + conjugated + '.';
+    // English SVO sentence
+    var engSent   = engSubj + ' ' + engVerb + (engObj ? ' ' + engObj : '') + '.';
+
+    document.getElementById('out-sentence').innerHTML =
+      '<span class="p-sub">' + subj + '</span> ' +
+      (obj ? '<span class="p-obj">' + obj + '</span> ' : '') +
+      '<span class="p-vrb">' + conjugated + '</span>.';
+    document.getElementById('out-roman').textContent   = '';
+    document.getElementById('out-english').textContent = '🇬🇧 ' + engSent;
+
+    // Chips
+    var chipsRow = document.getElementById('chips-row');
+    chipsRow.innerHTML = '';
+
+    var subChip = document.createElement('div');
+    subChip.className = 'chip chip-subject';
+    subChip.innerHTML = '<strong>' + subj + '</strong> = ' + engSubj + ' (Subject)';
+    chipsRow.appendChild(subChip);
+
+    if (obj) {
+      var objChip = document.createElement('div');
+      objChip.className = 'chip chip-object';
+      objChip.innerHTML = '<strong>' + obj + '</strong> = ' + engObj + ' (Object)';
+      chipsRow.appendChild(objChip);
+    }
+
+    var verbChip = document.createElement('div');
+    verbChip.className = 'chip chip-verb';
+    verbChip.innerHTML = '<strong>' + conjugated + '</strong> = ' + engVerb + ' (' + tense + ' tense)';
+    chipsRow.appendChild(verbChip);
+
+    var notes = {
+      past:    'In Tamil, the <strong>past tense</strong> adds a marker to the verb root, then a personal suffix shows WHO did it. "<strong>' + verb + '</strong>" becomes "<strong>' + conjugated + '</strong>" for <strong>' + subj + '</strong>.',
+      present: 'The <strong>present tense</strong> uses the marker <strong>கிற</strong> (kiRa) + personal suffix. "<strong>' + verb + '</strong>" becomes "<strong>' + conjugated + '</strong>" for <strong>' + subj + '</strong>.',
+      future:  'The <strong>future tense</strong> uses <strong>ப்/வ்</strong> as a marker + personal suffix. "<strong>' + verb + '</strong>" becomes "<strong>' + conjugated + '</strong>" for <strong>' + subj + '</strong>.',
+    };
+    document.getElementById('grammar-note').innerHTML = notes[tense];
+    document.getElementById('ai-examples').innerHTML  =
+      '<div class="loading"><div class="spinner"></div>Generating AI examples...</div>';
+
+    outCard.scrollIntoView({ behavior:'smooth' });
+    generateExamples(subj, obj, verb, tense);
+
+  } else {
+    // AI generated for custom/unknown words
+    document.getElementById('out-sentence').innerHTML =
+      '<span style="color:#94a3b8">Generating with AI...</span>';
+    document.getElementById('out-roman').textContent   = '';
+    document.getElementById('out-english').textContent = '';
+    document.getElementById('chips-row').innerHTML    = '';
+    document.getElementById('grammar-note').innerHTML = '';
+    document.getElementById('ai-examples').innerHTML  =
+      '<div class="loading"><div class="spinner"></div>Building sentence with AI...</div>';
+    outCard.scrollIntoView({ behavior:'smooth' });
+
+    try {
+      var res = await callAI(
+        'Build a grammatically correct Tamil sentence (SOV order).\n' +
+        'Subject: ' + subj + ' (' + sel.subject.e + ')\n' +
+        (obj ? 'Object: ' + obj + ' (' + sel.object.e + ')\n' : 'No object\n') +
+        'Verb: ' + verb + ' (' + sel.verb.e + ')\n' +
+        'Tense: ' + tense + '\n' +
+        'Return ONLY JSON: {"tamil":"full Tamil sentence","romanized":"pronunciation","english":"English meaning","subj":"' + subj + '","obj":"' + (obj||'') + '","vrb":"conjugated verb only"}\nNo markdown.'
+      );
+      var d = JSON.parse(res.replace(/```json|```/g,'').trim());
+      document.getElementById('out-sentence').innerHTML =
+        '<span class="p-sub">' + d.subj + '</span> ' +
+        (d.obj ? '<span class="p-obj">' + d.obj + '</span> ' : '') +
+        '<span class="p-vrb">' + d.vrb + '</span>.';
+      document.getElementById('out-roman').textContent   = '🔊 ' + d.romanized;
+      document.getElementById('out-english').textContent = '🇬🇧 ' + d.english;
+      document.getElementById('grammar-note').innerHTML  =
+        'AI generated this sentence because <strong>' + verb + '</strong> is a custom word. Grammar follows Tamil SOV structure.';
+      generateExamples(subj, obj, verb, tense);
+    } catch(e) {
+      document.getElementById('ai-examples').innerHTML =
+        '<span style="color:#dc2626">AI error. Please try again.</span>';
+    }
+  }
+}
+
+async function generateExamples(subj, obj, verb, tense) {
+  try {
+    var res = await callAI(
+      'Give 3 Tamil example sentences in ' + tense + ' tense using verb: ' + verb + ', varying the subject.\n' +
+      'Return ONLY JSON array: [{"tamil":"...","english":"..."},{"tamil":"...","english":"..."},{"tamil":"...","english":"..."}]\n' +
+      'No markdown.'
+    );
+    var arr = JSON.parse(res.replace(/```json|```/g,'').trim());
+    document.getElementById('ai-examples').innerHTML = arr.map(function(ex, i) {
+      return '<div class="ai-example">' +
+        '<div class="ex-tamil">' + (i+1) + '. ' + ex.tamil + '</div>' +
+        '<div class="ex-eng">🇬🇧 ' + ex.english + '</div>' +
+        '</div>';
+    }).join('');
+  } catch(e) {
+    document.getElementById('ai-examples').innerHTML =
+      '<span style="color:#dc2626">Could not generate examples.</span>';
+  }
+}
+
+// ══════════════════════════════════════════════
+//  GROQ API
+// ══════════════════════════════════════════════
+async function callAI(prompt) {
+  var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + GROQ_KEY
+    },
+    body: JSON.stringify({
+      model: 'llama-3.1-8b-instant',
+      messages: [{role:'user', content:prompt}],
+      temperature: 0.5,
+      max_tokens: 800
+    })
+  });
+  var data = await res.json();
+  return data.choices[0].message.content;
+}
+
+// ══════════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════════
+function resetAll() {
+  sel    = { subject:null, object:null, verb:null, tense:null };
+  custom = { subject:[], object:[], verb:[] };
+  ['subject','object','verb'].forEach(function(t) {
+    document.getElementById('search-' + t).value = '';
+    document.getElementById('ai-' + t).innerHTML = '';
+    renderGrid(t);
+  });
+  document.querySelectorAll('.tense-btn').forEach(function(c) { c.classList.remove('sel-tense'); });
+  document.getElementById('summary-bar').classList.remove('show');
+  document.getElementById('outputCard').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Enter key support
+['subject','object','verb'].forEach(function(t) {
+  document.getElementById('input-' + t).addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addWord(t);
+  });
+});
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+renderGrid('subject');
+renderGrid('object');
+renderGrid('verb');
+
+</script>
+</body>
+</html>
